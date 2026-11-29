@@ -11,6 +11,29 @@ Fork-original work (the forward filter, `/fwd_prefs`, the airtime guard) is not 
 
 ## Active
 
+### meshcore-dev/MeshCore@d6045b57 — a new identity can evict an admin from a full ACL
+
+Upstream author praguevara, on mainline `dev` (2026-11-26); **in no release yet**, not in 1.18.0.
+Cherry-picked verbatim (`git cherry-pick -x`) for fwdfilter11, fork issue #12.
+
+`ClientACL::putClient()` evicts the least-active non-admin, but its candidate started at
+`&clients[MAX_CLIENTS - 1]`. With a table full of admins no candidate is found and that slot — an
+admin — was overwritten. The fix returns NULL instead; `handleLoginReq()` and `applyPermissions()`
+handle it.
+
+**Hardware-verified 2026-11-29** on the bench RAK4631 via `setperm` (same `putClient()` path),
+with the previous build as control: the ACL holds **20** entries on 1.17.1 (see below); the 21st
+admin got `OK` and silently overwrote an admin before, `Err - invalid params` with the table intact
+after. Script: `_verify/issue10/acltest.py` (local).
+
+Side finding: on ≤1.17.1 the repeater ACL is 20 slots, not 32 — `MyMesh.h` includes `ClientACL.h`
+(default 20) before its own `#define MAX_CLIENTS 32`. Mainline 1.18 fixed that in `a8a60015`.
+
+**Removal condition.** Drop when a mainline release contains `d6045b57` (expected 1.19); the
+replant should deduplicate it as identical text.
+
+---
+
 ### meshcore-dev/MeshCore#2933 — median noise-floor estimator
 
 | | |
