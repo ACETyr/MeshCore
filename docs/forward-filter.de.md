@@ -100,6 +100,11 @@ set fwd.hashfilter all      # jeglichen 1-Byte-Flood- und Direct-Traffic nicht w
 `advert` ist der sanfte Einstieg: Adverts sind der Traffic, der die Routing-Tabellen im Netz mit
 mehrdeutigen Einträgen füllt. `all` erfasst zusätzlich Nutzdaten.
 
+**TRACE** wird nach der Hash-Größe beurteilt, die der Trace selbst mitführt: Bei `all` wird ein
+1-Byte-Trace wie jedes andere 1-Byte-Paket verworfen, 2- und 4-Byte-Traces bleiben von diesem Filter
+unberührt. Bis einschließlich fwdfilter10 hat `all` jeden Trace verworfen, ganz gleich, mit welcher
+Hash-Größe er unterwegs war ([#10](https://github.com/ACETyr/MeshCore/issues/10)).
+
 Mit der Wahrscheinlichkeit lässt sich das Ganze dosieren statt hart zu schalten:
 
 ```

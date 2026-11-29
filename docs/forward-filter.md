@@ -98,6 +98,11 @@ set fwd.hashfilter all      # stop forwarding all 1-byte flood and direct traffi
 `advert` is the gentle first step: adverts are the traffic that fills routing tables across the
 network with ambiguous entries. `all` covers payload traffic as well.
 
+**TRACE** is judged by the hash size the trace itself carries: under `all` a 1-byte trace is dropped
+like any other 1-byte packet, while 2- and 4-byte traces are not affected by this filter. Up to and
+including fwdfilter10, `all` dropped every trace regardless of its hash size
+([#10](https://github.com/ACETyr/MeshCore/issues/10)).
+
 The probability lets you dose the effect instead of switching hard:
 
 ```

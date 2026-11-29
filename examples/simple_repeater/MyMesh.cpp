@@ -452,7 +452,9 @@ bool MyMesh::allowPacketForward(const mesh::Packet *packet) {
   // in BOTH modes (adverts are probabilistic too, not auto-dropped); default prob=100 => every match
   // dropped, lower it to thin. (Explicit match/drop split for readability -- equivalent to the old
   // `(mode==2 || is_advert) && rand<prob`, which read as if adverts bypassed the mode.)
-  if (_fwd_prefs.hashfilter_mode != 0 && packet->getPathHashSize() == 1) {
+  // Hash size via fwdEffectivePathHashSize(), not getPathHashSize(): a TRACE carries its size in
+  // the payload flags and only SNRs in path[], so path_len reads as 1-byte for every trace (#10).
+  if (_fwd_prefs.hashfilter_mode != 0 && mesh::fwdEffectivePathHashSize(packet) == 1) {
     bool is_advert = packet->getPayloadType() == PAYLOAD_TYPE_ADVERT;
     bool matched = false;
     if (_fwd_prefs.hashfilter_mode == 1) {         // adverts only
