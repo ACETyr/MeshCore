@@ -26,6 +26,7 @@ struct FILESYSTEM {
   bool mkdir(const char*) { return true; }
 };
 
+#include <Arduino.h>   // test/mocks: millis(); since 1.19 CommonCLI.h pulls in LocationProvider.h, which calls it inline
 #include "helpers/CommonCLI.h"
 
 // A stream that captures whatever the serializer writes.
