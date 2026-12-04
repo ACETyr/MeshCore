@@ -11,29 +11,6 @@ Fork-original work (the forward filter, `/fwd_prefs`, the airtime guard) is not 
 
 ## Active
 
-### meshcore-dev/MeshCore@d6045b57 — a new identity can evict an admin from a full ACL
-
-Upstream author praguevara, on mainline `dev` (2026-11-26); **in no release yet**, not in 1.18.0.
-Cherry-picked verbatim (`git cherry-pick -x`) for fwdfilter11, fork issue #12.
-
-`ClientACL::putClient()` evicts the least-active non-admin, but its candidate started at
-`&clients[MAX_CLIENTS - 1]`. With a table full of admins no candidate is found and that slot — an
-admin — was overwritten. The fix returns NULL instead; `handleLoginReq()` and `applyPermissions()`
-handle it.
-
-**Hardware-verified 2026-11-29** on the bench RAK4631 via `setperm` (same `putClient()` path),
-with the previous build as control: the ACL holds **20** entries on 1.17.1 (see below); the 21st
-admin got `OK` and silently overwrote an admin before, `Err - invalid params` with the table intact
-after. Script: `_verify/issue10/acltest.py` (local).
-
-Side finding: on ≤1.17.1 the repeater ACL is 20 slots, not 32 — `MyMesh.h` includes `ClientACL.h`
-(default 20) before its own `#define MAX_CLIENTS 32`. Mainline 1.18 fixed that in `a8a60015`.
-
-**Removal condition.** Drop when a mainline release contains `d6045b57` (expected 1.19); the
-replant should deduplicate it as identical text.
-
----
-
 ### meshcore-dev/MeshCore#2933 — median noise-floor estimator
 
 | | |
@@ -174,6 +151,27 @@ build, and specifically for it to be tested as `#2933` merged into `dev` rather 
   more interesting half. Draft comment: `upstream-issues/COMMENT-2933-9f2e4b5d-watchdog.md`, logs
   `nf-runs/armW{1,2,3,4}-*.log`.
 
+**Re-checked 2026-12-04 (1.19 replant) — estimator still carried, still estimator-only.**
+
+- **Mainline 1.19.0 still ships the ratchet** (`SAMPLING_THRESHOLD`, `rssi < _noise_floor + …` in
+  `RadioLibWrappers.cpp`). #2933 and #2842 are both still open. Removal condition not triggered.
+- **The PR was rebased and squashed on 2026-11-17**; head is now **`59fb7798`**. Its estimator commit
+  `05a6028d` is functionally identical to our `fa6557f8` pin — the only differences are the hold
+  debug print moving behind `MESH_DEBUG_NOISE_FLOOR` and rebase context. Nothing to refresh there.
+- **One new estimator change, not taken:** `59fb7798` gates floor sampling for 20 ms after every
+  successful `startReceive()` (`NOISE_FLOOR_RX_START_SETTLE_MS`), because the RSSI readout ramps up
+  from ≤ −125 dBm while the AGC re-converges. Separable from the watchdog (it only touches
+  `startRecv()` and the sampling condition) but it changes radio behaviour, so it would need its own
+  bench run against the 2026-08 stimulus. Left out of fwdfilter12 deliberately to keep the replant a
+  replant. Candidate for the next feature release.
+- **Watchdog still not carried** (`04934f09`, `8ccd3229`). Point 1 above moved: MeshCore 1.19 now
+  pins **RadioLib 7.8.1** instead of `6d893483`, and 7.8.1 **contains** jgromes/RadioLib#1876 (the
+  `getStatus()` fix, merge `ef715e1b`; GitHub compare `ef715e1b...7.8.1` = ahead 10, behind 0). Both
+  halves of the watch item now hold, so `3e55f997`'s raw-SPI workaround should be obsolete on a 1.19
+  base. The 2026-10-01 RAK4631 measurement ran *with* that workaround, so adopting the watchdog on
+  1.19 means repeating it against RadioLib's own `getStatus()`.
+- Release-notes credit for usrflo / #2933 applies to fwdfilter12 as to every 1.17+ release.
+
 Note for anyone debugging in the meantime: mainline's own `MESH_DEBUG_PRINTLN("SX1262 status=0x%02X …")`
 in `CustomSX1262.h` hits the same RadioLib bug, so a boot log showing `status=0x00` carries no
 information — it is that constant, not a chip fault.
@@ -203,6 +201,20 @@ Do **not** re-submit this patch upstream under fork authorship. It is already fi
 ---
 
 ## Resolved
+
+### meshcore-dev/MeshCore@d6045b57 — a new identity can evict an admin from a full ACL
+
+Upstream author praguevara. Carried as a verbatim cherry-pick in fwdfilter11 (fork issue #12).
+**Released upstream in 1.19.0** — the removal condition held exactly. The 1.19 replant took
+mainline's `ClientACL.{h,cpp}`, `SensorMesh.cpp` and the repeater login code as-is: mainline had
+since built on the fix (`shared_login`, read-only password, shared logins never evict saved entries),
+so the conflicts were our older copy of the same lines, not a semantic clash.
+
+Re-verified on 1.19 on the bench RAK4631 and XIAO (2026-12-04, `_verify/issue10/acltest.py`): the
+ACL now holds **32** entries (20 on ≤1.17.1, see the include-order note this entry used to carry),
+the 33rd admin gets `Err - invalid params`, the table stays intact.
+
+---
 
 ### meshcore-dev/MeshCore#3137 — `fem_rxgain` bound to the wrong field
 

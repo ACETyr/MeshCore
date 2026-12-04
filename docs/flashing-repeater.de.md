@@ -3,7 +3,7 @@
 *🇬🇧 [English version](./flashing-repeater.md) · ⚙️ [Forward-Filter-Handbuch](./forward-filter.de.md)*
 
 Diese Anleitung beschreibt, wie du die ACETyr-Repeater-Firmware
-(`repeater-v1.17.0.fwdfilterN`) auf ein Gerät bekommst — mit dem Webflasher, per esptool und über
+(`repeater-v1.19.0.fwdfilterN`) auf ein Gerät bekommst — mit dem Webflasher, per esptool und über
 Funk (OTA).
 
 Der **[MeshCore-Webflasher](https://flasher.meshcore.io)** ist der empfohlene Weg, so wie bei der
@@ -83,10 +83,10 @@ Für Skripte und Massenflash. `pip install esptool`, dann:
 
 ```bash
 # Update eines laufenden Knotens — Konfiguration bleibt erhalten
-esptool.py --chip esp32s3 --port COM5 --baud 921600 write_flash 0x10000 Heltec_v3_repeater-v1.17.0.fwdfilter8-<sha>.bin
+esptool.py --chip esp32s3 --port COM5 --baud 921600 write_flash 0x10000 Heltec_v3_repeater-v1.19.0.fwdfilter12-<sha>.bin
 
 # Erstflash / komplett neu aufsetzen — löscht die Identität
-esptool.py --chip esp32s3 --port COM5 --baud 921600 write_flash 0x0 Heltec_v3_repeater-v1.17.0.fwdfilter8-<sha>-merged.bin
+esptool.py --chip esp32s3 --port COM5 --baud 921600 write_flash 0x0 Heltec_v3_repeater-v1.19.0.fwdfilter12-<sha>-merged.bin
 ```
 
 `<sha>` ist der Commit-Kurzhash im Namen der heruntergeladenen Datei — einfach den tatsächlichen
@@ -158,7 +158,7 @@ An der CLI:
 
 ```
 ver
-> v1.17.0.fwdfilter8-<sha> (Build: …)
+> v1.19.0.fwdfilter12-<sha> (Build: …)
 ```
 
 Stimmt die Versionsnummer mit dem Release überein, hat das Gerät die richtige Firmware. Gegenprobe,

@@ -3,7 +3,7 @@
 *🇬🇧 [English version](./forward-filter.md) · 📻 [Flash-Anleitung](./flashing-repeater.de.md)*
 
 Dieses Handbuch beschreibt **alle** Forward-Filter-Funktionen der ACETyr-Repeater-Firmware
-(`repeater-v1.17.1.fwdfilterN`) an einer Stelle. Es ersetzt die über die einzelnen Releases verteilten
+(`repeater-v1.19.0.fwdfilterN`) an einer Stelle. Es ersetzt die über die einzelnen Releases verteilten
 Beschreibungen — die Release-Notes dokumentieren ab jetzt nur noch, *was sich geändert hat*, dieses
 Dokument beschreibt, *was das Gerät kann*.
 
@@ -12,7 +12,7 @@ Dokument beschreibt, *was das Gerät kann*.
 ## Das Wichtigste zuerst
 
 **Alle Filter sind ab Werk ausgeschaltet.** Ein frisch geflashter Knoten verhält sich exakt wie ein
-Standard-MeshCore-1.17.1-Repeater. Es passiert nichts, solange du nicht selbst etwas einschaltest.
+Standard-MeshCore-1.19-Repeater. Es passiert nichts, solange du nicht selbst etwas einschaltest.
 
 Die Filter greifen ausschließlich **lokal auf diesem einen Knoten** — es gibt keine Protokolländerung,
 keine Absprache mit anderen Knoten. Ein Netz aus gemischter Firmware ist unproblematisch, ein einzelner
@@ -221,6 +221,12 @@ Freigehalten wird ausschließlich das **Sendebudget dieses Knotens**, nicht der 
 > Admin-Antworten trifft die Reserve dadurch seltener. Darauf verlassen sollte man sich nicht: es wirkt
 > nur, wenn der *antwortende* Knoten bereits auf 1.17.1 läuft und eine Standard-Region gesetzt hat —
 > ältere Knoten und solche ohne Standard-Region antworten weiterhin unscoped.
+
+> **Ab fwdfilter12 zählt Region-Code 0 als unscoped.** Ein Transport-Flood mit Region-Code 0 hat
+> bis fwdfilter11 zu keiner Region gepasst und wurde deshalb nicht weitergeleitet. Seit der Basis
+> MeshCore 1.19 behandelt der Knoten ihn wie einen Flood ohne Region: Er wird weitergeleitet, sofern
+> unscoped Floods erlaubt sind, und zählt in `get fwd.scoped.stats` unter `fwd_unscoped`. Eine
+> gesetzte Reserve kann ihn deshalb auch verwerfen.
 
 ### Gemessenes Verhalten
 
@@ -612,6 +618,8 @@ Praktische Folgen:
 | `fwdfilter8` | 2026-08-10 | Basis auf MeshCore 1.17.0 · Fix: Stufe 4 misst über ein 60-s-Fenster statt über den Stundenbucket (1–99 war zuvor wirkungslos) · Fix: Schätzung des Grundrauschens klemmte auf −120 fest · Fix: abgesicherte Airtime-Schätzung brach laufende Sendungen ab |
 | `fwdfilter9` | 2026-08-16 | Basis auf MeshCore 1.17.1 · mitgetragene Korrektur der Grundrauschen-Schätzung auf den aktuellen Stand gebracht (keine Änderung an den `fwd.*`-Kommandos) |
 | `fwdfilter10` | 2026-08-17 | Stufe 5 (`fwd.chan.block`) + `get fwd.chan` / `get fwd.chan.stats` · am 2026-10-10 Build-Ziel Seeed XIAO nRF52840 + Wio-SX1262 nachgereicht (dieselbe Firmware, keine neue Version) |
+| `fwdfilter11` | 2026-11-29 | Fix: `fwd.hashfilter all` hat jeden Trace verworfen · Fix: ein neuer Login konnte bei voller Zugangsliste einen Admin verdrängen |
+| `fwdfilter12` | 2026-12-04 | Basis auf MeshCore 1.19 (Sicherheitskorrekturen, Read-only-Passwort, Zugangsliste mit 32 Einträgen) · Region-Code 0 zählt als unscoped (keine Änderung an den `fwd.*`-Kommandos) |
 
 **Empfehlung: immer die neueste Version.** Alle älteren enthalten mindestens einen der oben
 behobenen Fehler.

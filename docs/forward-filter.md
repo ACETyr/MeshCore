@@ -3,14 +3,14 @@
 *🇩🇪 [Deutsche Fassung](./forward-filter.de.md) (primary) · 📻 [Flashing guide](./flashing-repeater.md)*
 
 This manual documents **every** forward-filter feature of the ACETyr repeater firmware
-(`repeater-v1.17.1.fwdfilterN`) in one place. It supersedes the per-release descriptions — from now on
+(`repeater-v1.19.0.fwdfilterN`) in one place. It supersedes the per-release descriptions — from now on
 the release notes only record *what changed*, this document describes *what the firmware does*.
 
 ---
 
 ## Read this first
 
-**Every filter ships disabled.** A freshly flashed node behaves exactly like a stock MeshCore 1.17.0
+**Every filter ships disabled.** A freshly flashed node behaves exactly like a stock MeshCore 1.19
 repeater. Nothing happens until you switch something on yourself.
 
 All filters act **locally on this one node** — there is no protocol change and no coordination with
@@ -216,6 +216,11 @@ Only this node's **transmit budget** is reserved, not the RF channel.
 > and admin replies less often. Do not rely on it: it only applies when the *replying* node already
 > runs 1.17.1 and has a default region configured — older nodes, and nodes without one, still reply
 > un-scoped.
+
+> **From fwdfilter12, region code 0 counts as unscoped.** Up to fwdfilter11, a transport flood with
+> region code 0 matched no region and was therefore not forwarded. Since the MeshCore 1.19 base the
+> node treats it like a flood without a region: it is forwarded wherever unscoped floods are allowed
+> and counts as `fwd_unscoped` in `get fwd.scoped.stats`. A configured reserve can therefore drop it.
 
 ### Measured behaviour
 
@@ -598,6 +603,8 @@ Practical consequences:
 | `fwdfilter8` | 2026-08-10 | Rebased onto MeshCore 1.17.0 · Fix: stage 4 measures over a 60 s window instead of the hour bucket (1–99 was previously inert) · Fix: noise-floor estimator could latch at −120 · Fix: the guarded airtime estimate aborted in-flight transmits |
 | `fwdfilter9` | 2026-08-16 | Rebased onto MeshCore 1.17.1 · carried noise-floor fix brought up to date (no change to any `fwd.*` command) |
 | `fwdfilter10` | 2026-08-17 | Stage 5 (`fwd.chan.block`) + `get fwd.chan` / `get fwd.chan.stats` · build target Seeed XIAO nRF52840 + Wio-SX1262 added on 2026-10-10 (same firmware, no new version) |
+| `fwdfilter11` | 2026-11-29 | Fix: `fwd.hashfilter all` dropped every trace · Fix: a new login could evict an admin from a full access list |
+| `fwdfilter12` | 2026-12-04 | Rebased onto MeshCore 1.19 (security fixes, read-only password, 32-entry access list) · region code 0 counts as unscoped (no change to any `fwd.*` command) |
 
 **Recommendation: always run the newest release.** Every older one carries at least one of the bugs
 fixed above.
